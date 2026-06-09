@@ -1,0 +1,22 @@
+name: MCP Shield
+
+on:
+  pull_request:
+    paths:
+      - "**/*mcp*.json"
+      - ".github/workflows/mcp-shield.yml"
+
+jobs:
+  audit-mcp-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g mcp-shield
+      - run: mcp-shield mcp-config.json --sarif > mcp-shield.sarif
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: mcp-shield.sarif
